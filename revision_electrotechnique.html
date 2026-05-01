@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Révision Électrotechnique — DS</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap');
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a26;
+    --border: #2a2a3e;
+    --accent: #00e5ff;
+    --accent2: #ff6b35;
+    --accent3: #7fff6b;
+    --text: #e8e8f0;
+    --muted: #8888aa;
+    --ms-color: #00e5ff;
+    --mas-color: #ff6b35;
+    --mcc-color: #7fff6b;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  header {
+    position: relative;
+    z-index: 1;
+    padding: 40px 30px 30px;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, rgba(0,229,255,0.05) 0%, transparent 100%);
+  }
+
+  .header-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  h1 {
+    font-size: clamp(28px, 5vw, 52px);
+    font-weight: 800;
+    line-height: 1.1;
+    background: linear-gradient(135deg, #fff 0%, var(--accent) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 14px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* Nav tabs */
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(10,10,15,0.95);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    padding: 0 20px;
+  }
+
+  .nav-tab {
+    padding: 16px 24px;
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+
+  .nav-tab:hover { color: var(--text); }
+  .nav-tab.active-ms { color: var(--ms-color); border-bottom-color: var(--ms-color); }
+  .nav-tab.active-mas { color: var(--mas-color); border-bottom-color: var(--mas-color); }
+  .nav-tab.active-mcc { color: var(--mcc-color); border-bottom-color: var(--mcc-color); }
+  .nav-tab.active-formules { color: #c77dff; border-bottom-color: #c77dff; }
+  .nav-tab.active-methodo { color: #ffd60a; border-bottom-color: #ffd60a; }
+
+  /* Main layout */
+  main {
+    position: relative;
+    z-index: 1;
+    padding: 30px 20px;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+
+  .card-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .card-header:hover { background: var(--surface2); }
+
+  .card-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-weight: 700;
+    min-width: 36px;
+    text-align: center;
+  }
+
+  .ms .card-num { background: rgba(0,229,255,0.15); color: var(--ms-color); }
+  .mas .card-num { background: rgba(255,107,53,0.15); color: var(--mas-color); }
+  .mcc .card-num { background: rgba(127,255,107,0.15); color: var(--mcc-color); }
+
+  .card-title {
+    font-size: 15px;
+    font-weight: 700;
+    flex: 1;
+  }
+
+  .card-arrow {
+    color: var(--muted);
+    font-size: 18px;
+    transition: transform 0.3s;
+  }
+
+  .card-body {
+    padding: 20px;
+    display: none;
+    border-top: 1px solid var(--border);
+    background: var(--surface2);
+  }
+
+  .card-body.open { display: block; }
+  .card-arrow.open { transform: rotate(180deg); }
+
+  /* Formula blocks */
+  .formula-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 4px;
+    padding: 12px 16px;
+    margin: 12px 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    line-height: 1.8;
+  }
+
+  .formula-box.orange { border-left-color: var(--accent2); }
+  .formula-box.green { border-left-color: var(--accent3); }
+  .formula-box.purple { border-left-color: #c77dff; }
+
+  .formula-var {
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .formula-var.orange { color: var(--accent2); }
+  .formula-var.green { color: var(--accent3); }
+
+  /* Steps */
+  .step {
+    display: flex;
+    gap: 14px;
+    margin-bottom: 14px;
+    align-items: flex-start;
+  }
+
+  .step-num {
+    min-width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #000;
+    font-weight: 800;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .step-num.orange { background: var(--accent2); }
+  .step-num.green { background: var(--accent3); }
+
+  .step-content { flex: 1; line-height: 1.6; font-size: 14px; }
+  .step-content strong { color: var(--accent); }
+  .step-content strong.orange { color: var(--accent2); }
+  .step-content strong.green { color: var(--accent3); }
+
+  /* Alert/tip boxes */
+  .tip {
+    background: rgba(0,229,255,0.08);
+    border: 1px solid rgba(0,229,255,0.3);
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin: 12px 0;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .tip::before { content: "⚡ "; }
+  .tip.warn { background: rgba(255,107,53,0.08); border-color: rgba(255,107,53,0.3); }
+  .tip.warn::before { content: "⚠️ "; }
+  .tip.ok { background: rgba(127,255,107,0.08); border-color: rgba(127,255,107,0.3); }
+  .tip.ok::before { content: "✅ "; }
+
+  /* Table */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin: 12px 0;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  th {
+    background: var(--bg);
+    padding: 10px 12px;
+    text-align: left;
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    border: 1px solid var(--border);
+  }
+
+  td {
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    vertical-align: top;
+    line-height: 1.5;
+  }
+
+  tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+
+  /* Badge */
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+    margin: 2px;
+  }
+
+  .badge-cyan { background: rgba(0,229,255,0.2); color: var(--accent); }
+  .badge-orange { background: rgba(255,107,53,0.2); color: var(--accent2); }
+  .badge-green { background: rgba(127,255,107,0.2); color: var(--accent3); }
+  .badge-purple { background: rgba(199,125,255,0.2); color: #c77dff; }
+
+  /* Section title */
+  .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  p { margin-bottom: 10px; line-height: 1.7; font-size: 14px; color: var(--text); }
+
+  /* Bilan puissance visual */
+  .bilan {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+    margin: 16px 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+  }
+
+  .bilan-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 8px 12px;
+    text-align: center;
+    min-width: 70px;
+  }
+
+  .bilan-box .label { color: var(--muted); font-size: 10px; display: block; margin-bottom: 2px; }
+  .bilan-arrow { color: var(--muted); font-size: 18px; }
+  .bilan-down { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .bilan-down .loss { font-size: 11px; color: var(--accent2); }
+
+  /* Interactive quiz */
+  .quiz-q {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+
+  .quiz-question { font-weight: 700; margin-bottom: 12px; font-size: 14px; }
+
+  .quiz-options { display: flex; flex-direction: column; gap: 8px; }
+
+  .quiz-option {
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+    font-family: 'JetBrains Mono', monospace;
+    transition: all 0.2s;
+    background: var(--surface);
+  }
+
+  .quiz-option:hover { border-color: var(--accent); color: var(--accent); }
+  .quiz-option.correct { border-color: var(--accent3); background: rgba(127,255,107,0.1); color: var(--accent3); }
+  .quiz-option.wrong { border-color: var(--accent2); background: rgba(255,107,53,0.1); color: var(--accent2); }
+
+  .quiz-expl {
+    margin-top: 10px;
+    padding: 10px 14px;
+    background: rgba(0,229,255,0.05);
+    border-radius: 4px;
+    font-size: 13px;
+    display: none;
+    font-family: 'JetBrains Mono', monospace;
+    line-height: 1.6;
+  }
+
+  .quiz-expl.show { display: block; }
+
+  h3 { font-size: 16px; font-weight: 700; margin: 20px 0 10px; color: var(--accent); }
+  h3.orange { color: var(--accent2); }
+  h3.green { color: var(--accent3); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-tag">ENISE · Génie Électrique · 2024-2025</div>
+  <h1>Révision Électrotechnique</h1>
+  <div class="subtitle">// Machine Synchrone · Machine Asynchrone · MCC — Objectif 20/20</div>
+</header>
+
+<nav class="nav">
+  <button class="nav-tab" onclick="showSection('ms', this)" id="tab-ms">⚡ Machine Synchrone</button>
+  <button class="nav-tab" onclick="showSection('mas', this)" id="tab-mas">🔄 Machine Asynchrone</button>
+  <button class="nav-tab" onclick="showSection('mcc', this)" id="tab-mcc">🔋 MCC</button>
+  <button class="nav-tab" onclick="showSection('formules', this)" id="tab-formules">📐 Formules clés</button>
+  <button class="nav-tab" onclick="showSection('methodo', this)" id="tab-methodo">🎯 Méthodologie DS</button>
+</nav>
+
+<main>
+
+<!-- ===================== MACHINE SYNCHRONE ===================== -->
+<div class="section" id="section-ms">
+  <div class="section-label">Machine Synchrone — Alternateur & Moteur</div>
+
+  <!-- Fréquence & pôles -->
+  <div class="card ms">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="card-num">01</span>
+      <span class="card-title">Fréquence et nombre de pôles</span>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body">
+      <div class="formula-box">
+        <span class="formula-var">f = N_s × p / 60</span><br>
+        <span style="color:var(--muted)">f</span> = fréquence (Hz) &nbsp;|&nbsp;
+        <span style="color:var(--muted)">N_s</span> = vitesse synchronisme (tr/min) &nbsp;|&nbsp;
+        <span style="color:var(--muted)">p</span> = paires de pôles
+      </div>
+      <div class="tip">Un alternateur <strong>hexapolaire</strong> = 3 paires de pôles (p=3). À 1000 tr/min → f = 1000×3/60 = <strong>50 Hz</strong>.</div>
+      <div class="tip warn">Ne pas confondre <strong>nombre de pôles</strong> (2p) et <strong>paires de pôles</strong> (p). L'énoncé peut donner l'un ou l'autre !</div>
+      <table>
+        <tr><th>p (paires)</th><th>N_s à 50 Hz</th><th>N_s à 60 Hz</th></tr>
+        <tr><td>1</td><td>3000 tr/min</td><td>3600 tr/min</td></tr>
+        <tr><td>2</td><td>1500 tr/min</td><td>1800 tr/min</td></tr>
+        <tr><td>3</td><td>1000 tr/min</td><td>1200 tr/min</td></tr>
+        <tr><td>4</td><td>750 tr/min</td><td>900 tr/min</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- Puissances alternateur -->
+  <div class="card ms">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="card-num">02</span>
+      <span class="card-title">Puissances triphasées (alternateur)</span>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body">
+      <div class="formula-box">
+        <span class="formula-var">P = √3 · U · I · cos φ</span> &nbsp;(W)<br>
+        <span class="formula-var">Q = √3 · U · I · sin φ</span> &nbsp;(VAR)<br>
+        <span class="formula-var">S = √3 · U · I = √(P² + Q²)</span> &nbsp;(VA)<br>
+        <span style="color:var(--muted)">U</span> = tension entre phases &nbsp;|&nbsp;
+        <span style="color:var(--muted)">I</span> = courant de ligne
+      </div>
+      <div class="tip">cos φ = 0,80 inductif → φ = 36,87° → sin φ = 0,60</div>
+      <div class="tip ok">Exercice GS2 : U=400V, I=10A, cosφ=0,8 → P = √3×400×10×0,8 = <strong>5543 W</strong> | Q = <strong>4157 VAR</strong> | S = <strong>6928 VA</strong></div>
+    </div>
+  </div>
+
+  <!-- Bilan puissance alternateur -->
+  <div class="card ms">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="card-num">03</span>
+      <span class="card-title">Bilan de puissance — Alternateur</span>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body">
+      <div class="bilan">
+        <div class="bilan-box"><span class="label">Entrée</span>Pm<br><span style="font-size:10px;color:var(--muted)">(méca)</span></div>
+        <span class="bilan-arrow">→</span>
+        <div class="bilan-box" style="border-color:var(--accent)"><span class="label">+ P_exc</span>inducteur</div>
+        <span class="bilan-arrow">→</span>
+        <div style="display:flex;flex-direction:column;align-items:center">
+          <div class="bilan-box" style="border-color:var(--accent)"><span class="label">P_absorbée</span>totale</div>
+          <div style="font-size:18px;color:var(--accent2)">↓</div>
+          <div style="font-size:11px;color:var(--accent2)">- P_Joule induit<br>- Pertes collectives</div>
+        </div>
+        <span class="bilan-arrow">→</span>
+        <div class="bilan-box" style="border-color:var(--accent3)"><span class="label">Sortie</span>P_utile</div>
+      </div>
+
+      <div class="formula-box">
+        <span class="formula-var">P_absorbée = P_mécanique + P_excitation</span><br>
+        <span class="formula-var">P_excitation = U_exc² / R_exc = R_exc × I_exc²</span><br>
+        <span class="formula-var">P_Joule induit = 3 × R_s × I²</span> (couplage étoile)<br>
+        <span class="formula-var">P_utile = P_absorbée - P_Joule_induit - P_Joule_exc - P_collectives</span><br>
+        <span class="formula-var">η = P_utile / P_absorbée</span>
+      </div>
+
+      <div class="tip warn">GS3 : P_exc = 200²/100 = <strong>400 W</strong>. P_abs = 7600 + 400 = <strong>8000 W</strong>. P_utile = √3×220×20×0,85 = <strong>6476 W</strong>. η = 6476/8000 = <strong>81%</strong></div>
+    </div>
+  </div>
+
+  <!-- Diagramme Behn-Eschenburg -->
+  <div class="card ms">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="card-num">04</span>
+      <span class="card-title">Diagramme de Behn-Eschenburg</span>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body">
+      <p>Relation vectorielle pour un <strong>alternateur</strong> (convention générateur) :</p>
+      <div class="formula-box">
+        <span class="formula-var">E⃗ = V⃗ + R_s·I⃗ + jX_s·I⃗</span><br>
+        En module (si on néglige R_s) :<br>
+        <span class="formula-var">E = √[ (V·cosφ)² + (V·sinφ + X_s·I)² ]</span>
+      </div>
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-content">Placer <strong>V⃗</strong> horizontalement comme référence (angle 0°)</div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-content">Placer <strong>I⃗</strong> en retard de φ (charge inductive) ou en avance (capacitive)</div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-content">Ajouter <strong>jX_s·I⃗</strong> en avance de 90° sur I⃗</div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-content">E⃗ = somme vectorielle → calculer son module et son argument ψ</div>
+      </div>
+      <div class="tip">Méthode calculatoire : E⃗ = [V,0°] + [X_s·I, 90°+φ] → convertir en cartésien et recombiner</div>
+      <div class="tip warn">Pour un <strong>moteur synchrone</strong> (convention récepteur) : <span style="font-family:monospace">V⃗ = E⃗ + jX_s·I⃗</span> → <span style="font-family:monospace">E⃗ = V⃗ - jX_s·I⃗</span></div>
+
+      <h3>Exemple GS5 — Alternateur, X_s = 750 mΩ</h3>
+      <div class="formula-box">
+        V = 230V, I = 200A, cosφ = 0,866 (φ = 30°)<br>
+        X_s·I = 0,75 × 200 = <span class="formula-var">150 V</span><br>
+        E = √[(230·cos30°)² + (230·sin30° + 150)²]<br>
+        E = √[(199,2)² + (265)²] ≈ <span class="formula-var">336 V</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Moteur synchrone DS type -->
+  <div class="card ms">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="card-num">05</span>
+      <span class="card-title">Moteur synchrone — Type DS (convoyeur)</span>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body">
+      <div class="tip ok">Ce type d'exercice est directement dans votre DS n°2 !</div>
+
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-content"><strong>Côté mécanique :</strong> Ω_m = r × Ω (réducteur) &nbsp;|&nbsp; C_m = C / (r × η) &nbsp;|&nbsp; P_m = C_m × Ω_m</div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-content"><strong>Nombre de pôles :</strong> p = f × 60 / N_s (résultat entier, vérifier !)</div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-content"><strong>Courant stator :</strong> P_a = √3·U·I·cosφ → I = P_a / (√3·U·cosφ)</div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-content"><strong>Rendement :</strong> η = P_utile / P_a = P_m / P_a</div>
+      </div>
+      <div class="step">
+        <div class="step-num">5</div>
+        <div class="step-content"><strong>Diagramme Fresnel cosφ=1 :</strong> V⃗ horizontal, I⃗ en phase → jX_s·I vertical → E = √(V² + (X_s·I)²) &nbsp;|&nbsp; ψ = arctan(-X_s·I/V)</div>
+      </div>
+      <div class="formula-box">
+        DS n°2 : V=230V, I=0,36A, X_s=100Ω, cosφ=1<br>
+        X_s·I = 100×0,36 = <span class="formula-var">36 V</span><br>
+        E = √(230² + 36²) = <span class="formula-var">233,2 V</span><br>
+        ψ = arctan(-36/230) = <span class="formula-var">-8,9°</span>
+      </div>
+      <div class="tip">Avantage MS à aimant permanent vs MAS : <strong>Pas de courant d'excitation au rotor → pas de pertes Joule rotor → meilleur rendement</strong></div>
+    </div>
+  </div>
+
+  <!-- Compensateur synchrone -->
+  <div class="card ms">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="card-num">06</span>
+      <span class="card-title">Compensateur synchrone & Puissance (TD11)</span>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body">
+      <div class="formula-box">
+        <strong>Puissance absorbée (moteur sync) :</strong><br>
+        <span class="formula-var">P = 3·V·E·sin(δ) / X_s</span><br>
+        δ = angle entre E⃗ et V⃗ (angle interne, mécanique)<br><br>
+        <strong>P_max</strong> atteint pour δ = 90° (couple de décrochage)<br>
+        <span class="formula-var">P_max = 3·V²/X_s</span> (si E = V)
+      </div>
+      <div class="tip">TD11 : X_s = 0,15Ω à 1500 tr/min. P à δ=45° = 3×230²/0,15 × sin45° = <strong>~158 kW</strong></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MACHINE ASYNCHRONE ===================== -->
+<div class="section" id="section-mas">
+  <div class="section-label">Machine Asynchrone — Triphasée</div>
+
+  <!-- Glissement -->
+  <div class="card mas">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="card-num">01</span>
+      <span class="card-title">Vitesse de synchronisme & Glissement</span>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body">
+      <div class="formula-box orange">
+        <span class="formula-var orange">N_s = 60·f / p</span> &nbsp;&nbsp;(tr/min)<br>
+        <span class="formula-var orange">g = (N_s - N) / N_s</span><br>
+        <span class="formula-var orange">N = N_s·(1-g)</span><br>
+        <span style="color:var(--muted)">g</span> = glissement (généralement 2-5% en moteur)
+      </div>
+      <div class="tip">MAS1 : N=965 tr/min, g=3,5% → N_s = 965/(1-0,035) = <strong>1000 tr/min</strong> → p = 60×50/1000 = <strong>3 paires de pôles</strong></div>
+      <table>
+        <tr><th>N_s</th><th>p</th><th>g typique</th><th>N nominal</th></tr>
+        <tr><td>3000</td><td>1</td><td>~3%</td><td>~2910</td></tr>
+        <tr><td>1500</td><td>2</td><td>~3%</td><td>~1455</td></tr>
+        <tr><td>1000</td><td>3</td><td>~3%</td><td>~965</td></tr>
+        <tr><td>750</td><td>4</td><td>~3%</td><td>~727</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- Couplage -->
+  <div class="card mas">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="card-num">02</span>
+      <span class="card-title">Couplage étoile / triangle</span>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body">
+      <table>
+        <tr><th>Couplage</th><th>Tension par enroulement</th><th>Courant de ligne</th></tr>
+        <tr><td><span class="badge badge-cyan">Étoile (Y)</span></td><td>U_réseau / √3</td><td>I_ligne = I_enroulement</td></tr>
+        <tr><td><span class="badge badge-orange">Triangle (Δ)</span></td><td>U_réseau</td><td>I_ligne = I_enroulement × √3</td></tr>
+      </table>
+      <div class="tip">MAS4 : Tension nominale enroulement = 400V. Sur réseau 230/400V → <strong>triangle</strong> (400V aux bornes). Sur 400/690V → <strong>étoile</strong> (690/√3 = 400V).</div>
+      <div class="tip warn">Démarrage étoile-triangle : courant divisé par 3 ET couple divisé par 3 → avantage = protection réseau / inconvénient = couple faible au démarrage.</div>
+      <div class="formula-box orange">
+        Pertes Joule stator (couplage Δ) :<br>
+        <span class="formula-var orange">P_j = 3·R·I_enroulement² = 3·R·(I_ligne/√3)²</span><br>
+        MAS2 : P_j = 3×0,5×(10/√3)² = <strong>50 W</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bilan puissance MAS -->
+  <div class="card mas">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="card-num">03</span>
+      <span class="card-title">Bilan de puissance — MAS (crucial !)</span>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body">
+      <div class="bilan" style="flex-wrap:wrap; gap:8px">
+        <div class="bilan-box" style="border-color:var(--accent2)"><span class="label">Entrée</span>P_absorbée<br><span style="font-size:10px;color:var(--muted)">√3·U·I·cosφ</span></div>
+        <span class="bilan-arrow">→</span>
+        <div style="text-align:center"><div style="color:var(--accent2);font-size:11px">↓ P_fer + P_Joule_stator</div></div>
+        <span class="bilan-arrow">→</span>
+        <div class="bilan-box" style="border-color:var(--accent)"><span class="label">P_transmise rotor</span>P_tr<br><span style="font-size:10px;color:var(--accent)">= T_em × Ω_s</span></div>
+        <span class="bilan-arrow">→</span>
+        <div style="text-align:center"><div style="color:var(--accent2);font-size:11px">↓ P_Joule_rotor = g·P_tr</div></div>
+        <span class="bilan-arrow">→</span>
+        <div class="bilan-box"><span class="label">P_mécanique</span>P_M<br><span style="font-size:10px;color:var(--muted)">(1-g)·P_tr</span></div>
+        <span class="bilan-arrow">→</span>
+        <div style="text-align:center"><div style="color:var(--accent2);font-size:11px">↓ P_méca</div></div>
+        <span class="bilan-arrow">→</span>
+        <div class="bilan-box" style="border-color:var(--accent3)"><span class="label">Sortie</span>P_utile<br><span style="font-size:10px;color:var(--accent3)">T_u × Ω</span></div>
+      </div>
+
+      <div class="formula-box orange">
+        <span class="formula-var orange">P_jr = g × P_tr</span> &nbsp;(pertes Joule rotor)<br>
+        <span class="formula-var orange">P_M = (1-g) × P_tr</span> &nbsp;(puissance mécanique)<br>
+        <span class="formula-var orange">T_em = P_tr / Ω_s</span><br>
+        <span class="formula-var orange">T_u = P_utile / Ω</span><br>
+        <span class="formula-var orange">η = P_utile / P_absorbée ≤ (1-g)</span>
+      </div>
+
+      <h3 class="orange">Exemple MAS06 — Charge nominale</h3>
+      <div class="formula-box orange">
+        I=16,5A, cosφ=0,83, f=50Hz, U=400V, N=1400tr/min<br>
+        P_js = 3×0,7×16,5² = <span class="formula-var orange">572 W</span><br>
+        P_abs = √3×400×16,5×0,83 = <span class="formula-var orange">9490 W</span><br>
+        g = (1500-1400)/1500 = <span class="formula-var orange">6,67%</span><br>
+        P_tr = P_abs - P_js - P_fer = 9490 - 572 - 345 = <span class="formula-var orange">8573 W</span><br>
+        P_jr = 0,0667×8573 = <span class="formula-var orange">572 W</span><br>
+        P_utile = P_tr - P_jr - P_méca = 8573 - 572 - 500 = <span class="formula-var orange">7501 W</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Méthode 2 wattmètres -->
+  <div class="card mas">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="card-num">04</span>
+      <span class="card-title">Méthode des 2 wattmètres</span>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body">
+      <div class="formula-box orange">
+        <span class="formula-var orange">P = W₁ + W₂</span><br>
+        <span class="formula-var orange">Q = √3·(W₁ - W₂)</span><br>
+        <span class="formula-var orange">tan φ = Q/P</span>
+      </div>
+      <div class="tip">TD12 : W₁=17,9kW, W₂=7kW → P=24,9kW, Q=18,87kVAR → φ=37,1° → cosφ=0,8 ✓</div>
+    </div>
+  </div>
+
+  <!-- Couple max et rhéostat -->
+  <div class="card mas">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="card-num">05</span>
+      <span class="card-title">Couple max et rhéostat de glissement</span>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body">
+      <div class="formula-box orange">
+        Formule du couple électromagnétique :<br>
+        <span class="formula-var orange">T = KU² × (r₂/g) / [ (r₂/g)² + (l₂ω)² ]</span><br><br>
+        Glissement au couple max :<br>
+        <span class="formula-var orange">g_max = r₂ / (l₂ω)</span><br><br>
+        Couple max :<br>
+        <span class="formula-var orange">T_max = KU² / (2·l₂ω)</span>
+      </div>
+      <div class="tip warn">Rhéostat de glissement : on remplace r₂ par r₂+R_h. Même T_max, mais atteint pour un glissement plus élevé → démarrage avec couple max dès g=1 possible.</div>
+    </div>
+  </div>
+
+  <!-- DS type MAS -->
+  <div class="card mas">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="card-num">06</span>
+      <span class="card-title">DS type — Compresseur à vis (exercice complet)</span>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body">
+      <div class="tip ok">Exactement le type d'exercice du DS n°2 Problème 2 !</div>
+
+      <div class="step">
+        <div class="step-num orange">1</div>
+        <div class="step-content"><strong class="orange">N_s</strong> = 60·f/p = 60×60/1 = <strong>3600 tr/min</strong> (2 pôles = 1 paire)</div>
+      </div>
+      <div class="step">
+        <div class="step-num orange">2</div>
+        <div class="step-content"><strong class="orange">g</strong> = (3600-3500)/3600 = <strong>2,78%</strong></div>
+      </div>
+      <div class="step">
+        <div class="step-num orange">3</div>
+        <div class="step-content"><strong class="orange">C_u</strong> = P_comp/Ω = 125000×30/(3500×π) = <strong>341 N.m</strong></div>
+      </div>
+      <div class="step">
+        <div class="step-num orange">4</div>
+        <div class="step-content"><strong class="orange">P_abs</strong> = P_u/η = 125000/0,95 = <strong>131 579 W</strong></div>
+      </div>
+      <div class="step">
+        <div class="step-num orange">5</div>
+        <div class="step-content"><strong class="orange">U</strong> = 8×f = 8×60 = <strong>480 V</strong> (entre phases) &nbsp;|&nbsp; I = P_abs/(√3·U·cosφ) = <strong>176 A</strong></div>
+      </div>
+      <div class="step">
+        <div class="step-num orange">6</div>
+        <div class="step-content"><strong class="orange">P_jr</strong> = 55% des pertes totales = 0,55×(131579-125000) = <strong>3618 W</strong></div>
+      </div>
+      <div class="step">
+        <div class="step-num orange">7</div>
+        <div class="step-content"><strong class="orange">P_tr</strong> = P_jr/g = 3618/0,0278 = <strong>130 144 W</strong></div>
+      </div>
+      <div class="step">
+        <div class="step-num orange">8</div>
+        <div class="step-content"><strong class="orange">η_tot</strong> = η_mot × η_var = 0,95×0,97 = <strong>0,9215</strong></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MCC ===================== -->
+<div class="section" id="section-mcc">
+  <div class="section-label">Machine à Courant Continu</div>
+
+  <!-- Lois de base -->
+  <div class="card mcc">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="card-num">01</span>
+      <span class="card-title">Lois fondamentales MCC</span>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body">
+      <div class="formula-box green">
+        <strong>FEM :</strong> &nbsp;<span class="formula-var green">E = Kφ·Ω</span> &nbsp;(V, Ω en rad/s)<br>
+        <strong>Couple EM :</strong> &nbsp;<span class="formula-var green">C_em = Kφ·I</span> &nbsp;(N.m)<br>
+        <strong>Loi maille moteur :</strong> &nbsp;<span class="formula-var green">U = E + R·I = Kφ·Ω + R·I</span><br>
+        <strong>Loi maille générateur :</strong> &nbsp;<span class="formula-var green">U = E - R·I</span><br>
+        <strong>Puissance électromécanique :</strong> &nbsp;<span class="formula-var green">P_em = E·I = C_em·Ω</span>
+      </div>
+      <div class="tip warn">Moteur : E &lt; U &nbsp;|&nbsp; Génératrice : E > U. Changer le sens implique inverser U OU le flux.</div>
+    </div>
+  </div>
+
+  <!-- Bilan MCC -->
+  <div class="card mcc">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="card-num">02</span>
+      <span class="card-title">Bilan de puissance MCC</span>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body">
+      <div class="bilan">
+        <div class="bilan-box" style="border-color:var(--accent3)"><span class="label">P_abs</span>U·I<br><span style="font-size:10px">moteur</span></div>
+        <span class="bilan-arrow">→</span>
+        <div style="color:var(--accent2);font-size:12px;text-align:center">↓ R·I²<br>Joule</div>
+        <span class="bilan-arrow">→</span>
+        <div class="bilan-box"><span class="label">P_em</span>E·I<br><span style="font-size:10px;color:var(--accent3)">= C_em·Ω</span></div>
+        <span class="bilan-arrow">→</span>
+        <div style="color:var(--accent2);font-size:12px;text-align:center">↓ P_col<br>pertes</div>
+        <span class="bilan-arrow">→</span>
+        <div class="bilan-box" style="border-color:var(--accent3)"><span class="label">P_utile</span>C_u·Ω</div>
+      </div>
+      <div class="formula-box green">
+        <span class="formula-var green">P_joule = R·I²</span><br>
+        <span class="formula-var green">P_em = E·I = P_abs - P_joule</span><br>
+        <span class="formula-var green">P_utile = P_em - P_collectives</span><br>
+        <span class="formula-var green">C_u = P_utile / Ω</span><br>
+        <span class="formula-var green">η = P_utile / P_abs</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Vitesse variable -->
+  <div class="card mcc">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="card-num">03</span>
+      <span class="card-title">Variation de vitesse — MCC</span>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body">
+      <div class="formula-box green">
+        De U = Kφ·Ω + R·I :<br>
+        <span class="formula-var green">Ω = (U - R·I) / (Kφ)</span><br><br>
+        Vitesse à vide (I→0) : &nbsp;<span class="formula-var green">Ω₀ = U/(Kφ)</span><br>
+        Variation de vitesse par :<br>
+        &nbsp;&nbsp;→ Variation de <strong>U</strong> (en dessous de Ω_nominale)<br>
+        &nbsp;&nbsp;→ Variation de <strong>φ</strong> = défluxage (au dessus de Ω_nominale)
+      </div>
+      <div class="tip">MCC08 : E₁=219V, Kφ=cte, E=Kφ·Ω → N₂ = N₁·E₂/E₁. Si U₂=225V, E₂=225-0,5×42=204V → N₂ = 1200×204/219 = <strong>1118 tr/min</strong></div>
+    </div>
+  </div>
+
+  <!-- Exercice transitionnel MCC -->
+  <div class="card mcc">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="card-num">04</span>
+      <span class="card-title">TD7 — MCC avec réducteur & ascenseur</span>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body">
+      <div class="tip ok">Type de problème avec réducteur, couple résistant, dynamique Jdω/dt</div>
+      <div class="formula-box green">
+        <strong>Couple résistant ramené moteur :</strong><br>
+        <span class="formula-var green">C_r = (m·g·r) / (n_réducteur × η)</span><br><br>
+        <strong>Équation dynamique :</strong><br>
+        <span class="formula-var green">J·dΩ/dt = C_em - C_charge</span><br><br>
+        <strong>Constante de temps mécanique :</strong><br>
+        <span class="formula-var green">τ_m = J·R / (Kφ)²</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== FORMULES CLÉS ===================== -->
+<div class="section" id="section-formules">
+  <div class="section-label">Formules à retenir absolument</div>
+
+  <div class="card">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="card-num" style="background:rgba(199,125,255,0.15);color:#c77dff">F1</span>
+      <span class="card-title">Triphasé — Formules universelles</span>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body">
+      <div class="formula-box purple">
+        <span class="formula-var" style="color:#c77dff">P = √3·U·I·cosφ</span> (puissance active, W)<br>
+        <span class="formula-var" style="color:#c77dff">Q = √3·U·I·sinφ</span> (puissance réactive, VAR)<br>
+        <span class="formula-var" style="color:#c77dff">S = √3·U·I</span> (puissance apparente, VA)<br>
+        <span class="formula-var" style="color:#c77dff">S = √(P² + Q²)</span><br>
+        <span class="formula-var" style="color:#c77dff">V = U/√3</span> (tension simple = tension entre phases / √3)<br>
+        <span class="formula-var" style="color:#c77dff">I_n = S_n / (√3·U_n)</span> (courant nominal)
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="card-num" style="background:rgba(199,125,255,0.15);color:#c77dff">F2</span>
+      <span class="card-title">Tableaux récapitulatifs des formules</span>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body">
+      <table>
+        <tr><th>Grandeur</th><th>MS Alternateur</th><th>MAS</th><th>MCC</th></tr>
+        <tr>
+          <td>Vitesse</td>
+          <td>N_s = 60f/p (rigide)</td>
+          <td>N = N_s(1-g)</td>
+          <td>Ω = (U-RI)/(Kφ)</td>
+        </tr>
+        <tr>
+          <td>Couple EM</td>
+          <td>C_em = P_em/Ω_s</td>
+          <td>T_em = P_tr/Ω_s</td>
+          <td>C_em = KφI</td>
+        </tr>
+        <tr>
+          <td>Pertes rotor</td>
+          <td>—</td>
+          <td>P_jr = g·P_tr</td>
+          <td>R·I²</td>
+        </tr>
+        <tr>
+          <td>FEM / Tension</td>
+          <td>E = V + jXsI (alt.)</td>
+          <td>E₂ = g·E₂₀</td>
+          <td>E = KφΩ</td>
+        </tr>
+        <tr>
+          <td>Rendement max</td>
+          <td>η = Pu/Pa</td>
+          <td>η ≤ (1-g)</td>
+          <td>η = Pu/Pa</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="card-num" style="background:rgba(199,125,255,0.15);color:#c77dff">F3</span>
+      <span class="card-title">Couplage étoile vs triangle — Résumé</span>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body">
+      <table>
+        <tr><th>Couplage</th><th>U_bobine</th><th>I_ligne</th><th>P_Joule stator</th></tr>
+        <tr><td>Étoile (Y)</td><td>U/√3</td><td>I_bobine</td><td>3·R·I²</td></tr>
+        <tr><td>Triangle (Δ)</td><td>U</td><td>√3·I_bobine</td><td>3·R·(I/√3)² = R·I²</td></tr>
+      </table>
+      <div class="tip warn">Démarrage Y-Δ : P_Joule démarrage = 1/3 de la valeur triangle. Couple aussi divisé par 3.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MÉTHODOLOGIE ===================== -->
+<div class="section" id="section-methodo">
+  <div class="section-label">Stratégie DS — Comment avoir 20</div>
+
+  <div class="card">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="card-num" style="background:rgba(255,214,10,0.15);color:#ffd60a">M1</span>
+      <span class="card-title">Lecture de l'énoncé — réflexes</span>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body">
+      <div class="step">
+        <div class="step-num" style="background:#ffd60a">1</div>
+        <div class="step-content">Identifier le <strong>type de machine</strong> : MS / MAS / MCC</div>
+      </div>
+      <div class="step">
+        <div class="step-num" style="background:#ffd60a">2</div>
+        <div class="step-content">Identifier le <strong>couplage</strong> (étoile / triangle) et les tensions données (U entre phases ou V = U/√3)</div>
+      </div>
+      <div class="step">
+        <div class="step-num" style="background:#ffd60a">3</div>
+        <div class="step-content">Écrire le <strong>bilan de puissance</strong> complet avant tout calcul</div>
+      </div>
+      <div class="step">
+        <div class="step-num" style="background:#ffd60a">4</div>
+        <div class="step-content">Toujours exprimer les formules <strong>littéralement</strong> avant de substituer les valeurs numériques</div>
+      </div>
+      <div class="step">
+        <div class="step-num" style="background:#ffd60a">5</div>
+        <div class="step-content">Vérifier les <strong>unités</strong> et l'<strong>ordre de grandeur</strong> du résultat</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="card-num" style="background:rgba(255,214,10,0.15);color:#ffd60a">M2</span>
+      <span class="card-title">Pièges classiques à éviter</span>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body">
+      <div class="tip warn">Confusion U (tension entre phases) et V (tension simple) : toujours vérifier ce qu'on utilise dans les formules P = √3·U·I vs P = 3·V·I</div>
+      <div class="tip warn">MAS : P_jr = g·P_tr (pas g·P_absorbée !). P_tr est la puissance transmise AU rotor.</div>
+      <div class="tip warn">MS moteur : E = V - jXsI (signe moins). MS alternateur : E = V + jXsI (signe plus).</div>
+      <div class="tip warn">Glissement toujours en fraction (0,03) dans les formules, jamais en % (3%).</div>
+      <div class="tip warn">Couple utile ≠ Couple électromagnétique. C_u = P_utile/Ω. C_em = P_em/Ω_s.</div>
+      <div class="tip warn">N en tr/min → Ω en rad/s : Ω = N·π/30 = 2π·N/60</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="card-num" style="background:rgba(255,214,10,0.15);color:#ffd60a">M3</span>
+      <span class="card-title">Quiz rapide — auto-évaluation</span>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body">
+
+      <div class="quiz-q" id="q1">
+        <div class="quiz-question">Un alternateur triphasé, U=400V, I=10A, cosφ=0,8. Quelle est la puissance active ?</div>
+        <div class="quiz-options">
+          <div class="quiz-option" onclick="answer(this, 'q1', false)">a) 3200 W</div>
+          <div class="quiz-option" onclick="answer(this, 'q1', true)">b) 5543 W</div>
+          <div class="quiz-option" onclick="answer(this, 'q1', false)">c) 4000 W</div>
+          <div class="quiz-option" onclick="answer(this, 'q1', false)">d) 6928 W</div>
+        </div>
+        <div class="quiz-expl" id="expl-q1">✅ P = √3 × 400 × 10 × 0,8 = 1,732 × 400 × 8 = 5543 W. Ne pas oublier le √3 pour le triphasé !</div>
+      </div>
+
+      <div class="quiz-q" id="q2">
+        <div class="quiz-question">Un MAS tourne à 1455 tr/min, réseau 50Hz, 2 paires de pôles. Quel est le glissement ?</div>
+        <div class="quiz-options">
+          <div class="quiz-option" onclick="answer(this, 'q2', false)">a) 1,5 %</div>
+          <div class="quiz-option" onclick="answer(this, 'q2', false)">b) 2,5 %</div>
+          <div class="quiz-option" onclick="answer(this, 'q2', true)">c) 3 %</div>
+          <div class="quiz-option" onclick="answer(this, 'q2', false)">d) 5 %</div>
+        </div>
+        <div class="quiz-expl" id="expl-q2">✅ N_s = 60×50/2 = 1500 tr/min. g = (1500-1455)/1500 = 45/1500 = 0,03 = 3%</div>
+      </div>
+
+      <div class="quiz-q" id="q3">
+        <div class="quiz-question">MAS : P_tr = 10 kW, g = 4%. Pertes Joule rotor ?</div>
+        <div class="quiz-options">
+          <div class="quiz-option" onclick="answer(this, 'q3', false)">a) 96 W</div>
+          <div class="quiz-option" onclick="answer(this, 'q3', false)">b) 200 W</div>
+          <div class="quiz-option" onclick="answer(this, 'q3', true)">c) 400 W</div>
+          <div class="quiz-option" onclick="answer(this, 'q3', false)">d) 9600 W</div>
+        </div>
+        <div class="quiz-expl" id="expl-q3">✅ P_jr = g × P_tr = 0,04 × 10000 = 400 W. La puissance mécanique serait P_M = (1-g)×P_tr = 9600 W.</div>
+      </div>
+
+      <div class="quiz-q" id="q4">
+        <div class="quiz-question">MCC moteur : U=220V, R=0,5Ω, I=10A, Ω=100 rad/s. Quelle est Kφ ?</div>
+        <div class="quiz-options">
+          <div class="quiz-option" onclick="answer(this, 'q4', false)">a) 2,2 V·s/rad</div>
+          <div class="quiz-option" onclick="answer(this, 'q4', true)">b) 2,15 V·s/rad</div>
+          <div class="quiz-option" onclick="answer(this, 'q4', false)">c) 1,1 V·s/rad</div>
+          <div class="quiz-option" onclick="answer(this, 'q4', false)">d) 22 V·s/rad</div>
+        </div>
+        <div class="quiz-expl" id="expl-q4">✅ E = U - R·I = 220 - 0,5×10 = 215 V. Kφ = E/Ω = 215/100 = 2,15 V·s/rad</div>
+      </div>
+
+      <div class="quiz-q" id="q5">
+        <div class="quiz-question">Démarrage étoile-triangle : le couple au démarrage en étoile est...</div>
+        <div class="quiz-options">
+          <div class="quiz-option" onclick="answer(this, 'q5', false)">a) Identique au triangle</div>
+          <div class="quiz-option" onclick="answer(this, 'q5', false)">b) Multiplié par 3</div>
+          <div class="quiz-option" onclick="answer(this, 'q5', true)">c) Divisé par 3</div>
+          <div class="quiz-option" onclick="answer(this, 'q5', false)">d) Divisé par √3</div>
+        </div>
+        <div class="quiz-expl" id="expl-q5">✅ En étoile, la tension par bobine est U/√3 au lieu de U. C ∝ V² → C_Y = C_Δ × (1/√3)² = C_Δ/3.</div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header" onclick="toggle(this)">
+      <span class="card-num" style="background:rgba(255,214,10,0.15);color:#ffd60a">M4</span>
+      <span class="card-title">Checklist avant de rendre la copie</span>
+      <span class="card-arrow">▼</span>
+    </div>
+    <div class="card-body">
+      <div style="display:flex;flex-direction:column;gap:8px;font-family:'JetBrains Mono',monospace;font-size:13px;">
+        <label style="cursor:pointer"><input type="checkbox"> Toutes les formules écrites avant substitution numérique</label>
+        <label style="cursor:pointer"><input type="checkbox"> Unités vérifiées (W, VAR, VA, N.m, rad/s, tr/min)</label>
+        <label style="cursor:pointer"><input type="checkbox"> Bilan de puissance cohérent (P_entrée ≥ P_sortie)</label>
+        <label style="cursor:pointer"><input type="checkbox"> Couplage étoile/triangle identifié</label>
+        <label style="cursor:pointer"><input type="checkbox"> Conversion N (tr/min) → Ω (rad/s) faite si nécessaire</label>
+        <label style="cursor:pointer"><input type="checkbox"> Facteur de puissance et angle φ calculés explicitement</label>
+        <label style="cursor:pointer"><input type="checkbox"> Rendement ≤ 1 (si η > 1 → erreur de calcul !)</label>
+        <label style="cursor:pointer"><input type="checkbox"> Glissement en décimal (0,03) dans les formules</label>
+        <label style="cursor:pointer"><input type="checkbox"> Diagramme de Fresnel avec échelle + légende si demandé</label>
+        <label style="cursor:pointer"><input type="checkbox"> Questions qualitatives répondues (Q9, Q13...)</label>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<script>
+  function showSection(name, tabEl) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-tab').forEach(t => {
+      t.className = 'nav-tab';
+    });
+    document.getElementById('section-' + name).classList.add('active');
+    tabEl.className = 'nav-tab active-' + name;
+  }
+
+  function toggle(header) {
+    const body = header.nextElementSibling;
+    const arrow = header.querySelector('.card-arrow');
+    body.classList.toggle('open');
+    arrow.classList.toggle('open');
+  }
+
+  function answer(el, qid, correct) {
+    const qEl = document.getElementById(qid);
+    const opts = qEl.querySelectorAll('.quiz-option');
+    const expl = document.getElementById('expl-' + qid);
+    opts.forEach(o => o.onclick = null);
+    el.classList.add(correct ? 'correct' : 'wrong');
+    expl.classList.add('show');
+    if (!correct) {
+      opts.forEach(o => {
+        if (o.getAttribute('onclick') !== null || !o.classList.contains('wrong')) {
+          // find correct
+        }
+      });
+    }
+  }
+
+  // Open first section
+  document.getElementById('tab-ms').click();
+</script>
+</body>
+</html>
